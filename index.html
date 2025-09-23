@@ -1,138 +1,536 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Student Web Application</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      background: #f9f9f9;
-    }
-    header {
-      background: #4CAF50;
-      color: white;
-      padding: 15px;
-      text-align: center;
-    }
-    nav {
-      background: #333;
-      padding: 10px;
-    }
-    nav a {
-      color: white;
-      text-decoration: none;
-      margin: 0 15px;
-    }
-    nav a:hover {
-      text-decoration: underline;
-    }
-    .container {
-      padding: 20px;
-    }
-    form input, form select, form button {
-      display: block;
-      margin: 10px 0;
-      padding: 8px;
-      width: 100%;
-      max-width: 400px;
-    }
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      max-width: 700px;
-      margin-top: 20px;
-    }
-    th, td {
-      border: 1px solid #ddd;
-      padding: 10px;
-      text-align: center;
-    }
-    th {
-      background: #4CAF50;
-      color: white;
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mini E-Commerce (Frontend Only)</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1724; /* dark background */
+    --card:#0b1220;
+    --muted:#94a3b8;
+    --accent:#06b6d4;
+    --accent-2:#7c3aed;
+    --glass: rgba(255,255,255,0.03);
+    --success:#16a34a;
+    --danger:#ef4444;
+    --max-width:1100px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    background:linear-gradient(180deg,#071021 0%, #081028 50%, #051024 100%);
+    color: #e6eef6;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:28px 16px;
+    display:flex;
+    justify-content:center;
+  }
+  .app{
+    width:100%;
+    max-width:var(--max-width);
+  }
+
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .brand{
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .logo{
+    width:46px;height:46px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;
+    box-shadow: 0 6px 18px rgba(12, 38, 63, 0.5);
+  }
+  h1{margin:0;font-size:20px}
+  p.sub{margin:0;color:var(--muted);font-size:13px}
+
+  .controls{display:flex;gap:12px;align-items:center}
+  .btn{
+    background:var(--glass);
+    border:1px solid rgba(255,255,255,0.04);
+    padding:10px 14px;border-radius:10px;color:inherit;
+    cursor:pointer;font-weight:600;font-size:14px;
+  }
+  .btn.primary{
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    color:#041022;border:0;
+  }
+  .badge{
+    background:rgba(255,255,255,0.06);
+    padding:6px 8px;border-radius:999px;font-weight:700;font-size:13px;
+  }
+
+  main{
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap:18px;
+    align-items:start;
+  }
+
+  /* Product grid */
+  .products{
+    background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);
+    padding:18px;border-radius:12px;
+    border:1px solid rgba(255,255,255,0.03);
+    min-height:400px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+    gap:14px;
+    margin-top:12px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.03);
+    display:flex;flex-direction:column;gap:10px;
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+  .card:hover{transform:translateY(-6px); box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+  .img{
+    height:140px;border-radius:8px;background:linear-gradient(180deg,#0b1b2b,#09202c);
+    display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--muted);
+  }
+  .card h3{margin:0;font-size:16px}
+  .price-row{display:flex;justify-content:space-between;align-items:center}
+  .price{font-weight:800;font-size:16px}
+  .muted{color:var(--muted);font-size:13px}
+  .card .buy{
+    margin-top:auto;
+    display:flex;gap:8px;align-items:center;
+  }
+
+  /* Cart column */
+  .cart{
+    background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);
+    padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);
+    position:sticky; top:28px;
+  }
+  .cart h2{margin:0 0 8px 0}
+  .cart-list{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding-right:6px}
+  .cart-item{
+    display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;
+    background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02)
+  }
+  .ci-img{width:56px;height:56px;border-radius:8px;background:linear-gradient(180deg,#09202c,#071826);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .ci-body{flex:1}
+  .qty-controls{display:flex;gap:8px;align-items:center}
+  .icon-btn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:6px;border-radius:8px;cursor:pointer}
+
+  .summary{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(255,255,255,0.03)}
+  .summary .row{display:flex;justify-content:space-between;margin-bottom:8px}
+  .checkout-form{margin-top:12px;display:none;flex-direction:column;gap:8px}
+  .checkout-form input, .checkout-form textarea{
+    width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);
+    background:transparent;color:inherit;
+  }
+  .small{font-size:13px;color:var(--muted)}
+
+  /* confirmation */
+  .confirm{padding:12px;border-radius:10px;background:linear-gradient(90deg,rgba(22,163,74,0.06),transparent);border:1px solid rgba(22,163,74,0.08);color:var(--success)}
+
+  footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+
+  /* responsive */
+  @media (max-width:980px){
+    main{grid-template-columns:1fr}
+    .cart{position:relative;top:0}
+  }
+</style>
 </head>
 <body>
-  <header>
-    <h1>Student Web Application</h1>
-  </header>
+  <div class="app" role="application" aria-label="Mini e-commerce demo">
+    <header>
+      <div class="brand">
+        <div class="logo">ME</div>
+        <div>
+          <h1>Mini Shop</h1>
+          <p class="sub">Frontend-only demo • Cart uses localStorage</p>
+        </div>
+      </div>
 
-  <nav>
-    <a href="#" onclick="showPage('home')">Home</a>
-    <a href="#" onclick="showPage('register')">Register Student</a>
-    <a href="#" onclick="showPage('list')">Student List</a>
-  </nav>
+      <div class="controls" aria-hidden="false">
+        <div class="badge" id="cart-count">0 items</div>
+        <button class="btn" id="btn-clear">Clear Cart</button>
+        <button class="btn primary" id="btn-checkout-top">Checkout</button>
+      </div>
+    </header>
 
-  <div class="container">
-    <!-- Home Page -->
-    <div id="home" class="page">
-      <h2>Welcome!</h2>
-      <p>This is a simple student web application built with HTML, CSS, and JavaScript.</p>
-    </div>
+    <main>
+      <!-- Products list -->
+      <section class="products" aria-labelledby="products-heading">
+        <h2 id="products-heading">Products</h2>
+        <p class="small">Click <strong>Add to cart</strong> to try the flow. Cart persists in localStorage.</p>
 
-    <!-- Student Registration Page -->
-    <div id="register" class="page" style="display:none;">
-      <h2>Student Registration</h2>
-      <form id="studentForm">
-        <input type="text" id="name" placeholder="Full Name" required>
-        <input type="number" id="age" placeholder="Age" required>
-        <select id="course" required>
-          <option value="">Select Course</option>
-          <option value="Computer Science">Computer Science</option>
-          <option value="Data Science">Data Science</option>
-          <option value="Mathematics">Mathematics</option>
-          <option value="Physics">Physics</option>
-        </select>
-        <button type="submit">Register</button>
-      </form>
-    </div>
+        <div class="grid" id="products-grid">
+          <!-- products rendered here -->
+        </div>
+      </section>
 
-    <!-- Student List Page -->
-    <div id="list" class="page" style="display:none;">
-      <h2>Registered Students</h2>
-      <table id="studentTable">
-        <tr>
-          <th>Name</th>
-          <th>Age</th>
-          <th>Course</th>
-        </tr>
-      </table>
-    </div>
+      <!-- Cart -->
+      <aside class="cart" aria-labelledby="cart-heading">
+        <h2 id="cart-heading">Cart</h2>
+        <div class="cart-list" id="cart-list">
+          <!-- cart items rendered here -->
+        </div>
+
+        <div class="summary" id="summary">
+          <div class="row"><div class="muted">Subtotal</div><div id="subtotal">₹0</div></div>
+          <div class="row"><div class="muted">Shipping</div><div id="shipping">₹0</div></div>
+          <div class="row" style="font-weight:800;font-size:16px"><div>Total</div><div id="total">₹0</div></div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn primary" id="btn-checkout">Proceed to Checkout</button>
+          <button class="btn" id="btn-toggle-form">Add shipping</button>
+        </div>
+
+        <form id="checkout-form" class="checkout-form" novalidate>
+          <input type="text" id="name" placeholder="Full name" required />
+          <input type="email" id="email" placeholder="Email address" required />
+          <textarea id="address" rows="3" placeholder="Shipping address" required></textarea>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="city" placeholder="City" required style="flex:1" />
+            <input type="text" id="pincode" placeholder="Pincode / ZIP" required style="width:120px" />
+          </div>
+          <button class="btn primary" id="btn-place" type="submit">Place Order</button>
+        </form>
+
+        <div id="confirmation" style="display:none;margin-top:10px"></div>
+      </aside>
+    </main>
+
+    <footer>
+      Built with ❤ — demo only, no real payments.
+    </footer>
   </div>
 
-  <script>
-    // Function to show pages
-    function showPage(pageId) {
-      let pages = document.querySelectorAll('.page');
-      pages.forEach(page => page.style.display = 'none');
-      document.getElementById(pageId).style.display = 'block';
-    }
+<script>
+/*
+  Mini E-commerce (frontend only)
+  - products array below can be replaced or extended
+  - cart stored under localStorage key 'mini-shop-cart'
+*/
 
-    // Handle form submission
-    const form = document.getElementById('studentForm');
-    const table = document.getElementById('studentTable');
+// ------------------------ Data ------------------------
+const PRODUCTS = [
+  { id: 'p1', title: 'Wireless Headphones', price: 2499, desc: 'Clear sound, long battery life.' },
+  { id: 'p2', title: 'Smartwatch', price: 3999, desc: 'Fitness tracking & notifications.' },
+  { id: 'p3', title: 'Classic Backpack', price: 1799, desc: 'Durable, water-resistant.' },
+  { id: 'p4', title: 'Portable Speaker', price: 1499, desc: 'Big sound, compact size.' },
+  { id: 'p5', title: 'Gaming Mouse', price: 1299, desc: 'High DPI, ergonomic.' },
+  { id: 'p6', title: 'Sunglasses', price: 899, desc: 'UV protection, stylish.' }
+];
 
-    form.addEventListener('submit', function(e) {
-      e.preventDefault();
+const STORAGE_KEY = 'mini-shop-cart';
 
-      let name = document.getElementById('name').value;
-      let age = document.getElementById('age').value;
-      let course = document.getElementById('course').value;
+// ------------------------ Helpers ------------------------
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-      // Add student to table
-      let row = table.insertRow();
-      row.insertCell(0).innerText = name;
-      row.insertCell(1).innerText = age;
-      row.insertCell(2).innerText = course;
+function formatINR(n){
+  // format as India-style currency symbol with comma separators
+  return '₹' + n.toLocaleString('en-IN', {maximumFractionDigits: 0});
+}
 
-      // Reset form
-      form.reset();
+function saveCart(cart){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+}
 
-      // Go to student list page
-      showPage('list');
+function loadCart(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return {};
+    return JSON.parse(raw);
+  } catch(e){
+    console.error('Failed to parse cart from storage', e);
+    return {};
+  }
+}
+
+function getCartCount(cart){
+  return Object.values(cart).reduce((s,i)=>s+i.qty,0);
+}
+
+function calcTotals(cart){
+  const subtotal = Object.values(cart).reduce((s, item) => s + item.qty * item.price, 0);
+  // Simple shipping rule: free if subtotal >= 3000, else ₹99
+  const shipping = subtotal === 0 ? 0 : (subtotal >= 3000 ? 0 : 99);
+  const total = subtotal + shipping;
+  return { subtotal, shipping, total };
+}
+
+// ------------------------ Rendering ------------------------
+function renderProducts(){
+  const grid = $('#products-grid');
+  grid.innerHTML = '';
+  PRODUCTS.forEach(p => {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="img" aria-hidden="true">${p.title.split(' ').map(w=>w[0]).slice(0,2).join('')}</div>
+      <h3>${p.title}</h3>
+      <div class="muted">${p.desc}</div>
+      <div class="price-row">
+        <div class="price">${formatINR(p.price)}</div>
+        <div class="muted">incl. GST</div>
+      </div>
+      <div class="buy">
+        <input type="number" min="1" value="1" aria-label="Quantity for ${p.title}" style="width:72px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit">
+        <button class="btn primary add-btn" data-id="${p.id}">Add to cart</button>
+      </div>
+    `;
+    // Attach event listener for the add button & quantity
+    const qtyInput = card.querySelector('input[type="number"]');
+    const addBtn = card.querySelector('.add-btn');
+    addBtn.addEventListener('click', () => {
+      const q = parseInt(qtyInput.value) || 1;
+      addToCart(p.id, q);
     });
-  </script>
+    grid.appendChild(card);
+  });
+}
+
+function renderCart(){
+  const cart = loadCart();
+  const list = $('#cart-list');
+  list.innerHTML = '';
+
+  if(Object.keys(cart).length === 0){
+    list.innerHTML = '<div class="muted">Your cart is empty. Add products from the left.</div>';
+  } else {
+    Object.values(cart).forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'cart-item';
+      el.innerHTML = `
+        <div class="ci-img" aria-hidden="true">${item.title.split(' ').map(w=>w[0]).slice(0,2).join('')}</div>
+        <div class="ci-body">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700">${item.title}</div>
+              <div class="muted" style="font-size:13px">${formatINR(item.price)} each</div>
+            </div>
+            <div class="muted" style="font-weight:700">${formatINR(item.price * item.qty)}</div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+            <div class="qty-controls">
+              <button class="icon-btn dec" data-id="${item.id}">–</button>
+              <div style="min-width:36px;text-align:center">${item.qty}</div>
+              <button class="icon-btn inc" data-id="${item.id}">+</button>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn" data-id="${item.id}" aria-label="remove ${item.title}">Remove</button>
+            </div>
+          </div>
+        </div>
+      `;
+      list.appendChild(el);
+    });
+  }
+
+  // Update totals and header badge
+  const totals = calcTotals(cart);
+  $('#subtotal').textContent = formatINR(totals.subtotal);
+  $('#shipping').textContent = formatINR(totals.shipping);
+  $('#total').textContent = formatINR(totals.total);
+
+  const count = getCartCount(cart);
+  $('#cart-count').textContent = ${count} item${count !== 1 ? 's' : ''};
+
+  // attach event listeners for inc/dec/remove
+  $$('.icon-btn.inc').forEach(btn => btn.addEventListener('click', () => {
+    changeQty(btn.dataset.id, 1);
+  }));
+  $$('.icon-btn.dec').forEach(btn => btn.addEventListener('click', () => {
+    changeQty(btn.dataset.id, -1);
+  }));
+  $$('#cart-list .btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      removeFromCart(btn.dataset.id);
+    });
+  });
+}
+
+// ------------------------ Cart operations ------------------------
+function addToCart(productId, qty = 1){
+  const product = PRODUCTS.find(p => p.id === productId);
+  if(!product) return;
+  const cart = loadCart();
+  if(cart[productId]){
+    cart[productId].qty += qty;
+  } else {
+    cart[productId] = {
+      id: product.id,
+      title: product.title,
+      price: product.price,
+      qty: qty
+    };
+  }
+  saveCart(cart);
+  renderCart();
+  flashConfirmation(${product.title} added to cart (${qty}));
+}
+
+function changeQty(productId, delta){
+  const cart = loadCart();
+  if(!cart[productId]) return;
+  cart[productId].qty += delta;
+  if(cart[productId].qty <= 0){
+    delete cart[productId];
+  }
+  saveCart(cart);
+  renderCart();
+}
+
+function removeFromCart(productId){
+  const cart = loadCart();
+  if(!cart[productId]) return;
+  const title = cart[productId].title;
+  delete cart[productId];
+  saveCart(cart);
+  renderCart();
+  flashConfirmation(${title} removed);
+}
+
+function clearCart(){
+  localStorage.removeItem(STORAGE_KEY);
+  renderCart();
+  $('#confirmation').style.display = 'none';
+}
+
+// ------------------------ Checkout ------------------------
+function openCheckoutForm(){
+  const form = $('#checkout-form');
+  form.style.display = form.style.display === 'flex' ? 'none' : 'flex';
+}
+
+function placeOrder(e){
+  e.preventDefault();
+  const cart = loadCart();
+  if(Object.keys(cart).length === 0){
+    alert('Your cart is empty.');
+    return;
+  }
+
+  // Basic client-side validation
+  const name = $('#name').value.trim();
+  const email = $('#email').value.trim();
+  const address = $('#address').value.trim();
+  const city = $('#city').value.trim();
+  const pincode = $('#pincode').value.trim();
+
+  if(!name || !email || !address || !city || !pincode){
+    alert('Please fill all required fields.');
+    return;
+  }
+  // rudimentary email check
+  if(!/\S+@\S+\.\S+/.test(email)){
+    alert('Please enter a valid email address.');
+    return;
+  }
+  // Build order summary
+  const totals = calcTotals(cart);
+  const order = {
+    id: 'ORD-' + Math.random().toString(36).slice(2,9).toUpperCase(),
+    createdAt: new Date().toISOString(),
+    customer: { name, email, address, city, pincode },
+    items: Object.values(cart),
+    totals
+  };
+
+  // Since this is frontend-only, we "confirm" order locally
+  showConfirmation(order);
+  // clear cart after placing order
+  clearCart();
+
+  // reset form
+  $('#checkout-form').reset();
+  $('#checkout-form').style.display = 'none';
+}
+
+function showConfirmation(order){
+  const conf = $('#confirmation');
+  conf.style.display = 'block';
+  conf.className = 'confirm';
+  conf.innerHTML = `
+    <div style="font-weight:700">Order placed — ${order.id}</div>
+    <div class="small" style="margin-top:6px">Thank you, ${escapeHtml(order.customer.name)}. We've recorded your order (demo only).</div>
+    <div style="margin-top:8px">
+      <div class="small">Items:</div>
+      <ul style="margin:6px 0 0 18px;padding:0;color:var(--muted)">
+        ${order.items.map(it => <li>${escapeHtml(it.title)} × ${it.qty} — ${formatINR(it.price*it.qty)}</li>).join('')}
+      </ul>
+      <div style="margin-top:8px;font-weight:700">Total paid: ${formatINR(order.totals.total)}</div>
+    </div>
+  `;
+}
+
+function flashConfirmation(msg){
+  const conf = $('#confirmation');
+  conf.style.display = 'block';
+  conf.className = '';
+  conf.innerHTML = <div style="padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03)">${escapeHtml(msg)}</div>;
+  setTimeout(()=> {
+    // hide after 2.8s only if not showing an order confirm
+    if(!conf.classList.contains('confirm')){
+      conf.style.display = 'none';
+    }
+  }, 2800);
+}
+
+// small helper to avoid XSS in demo pages
+function escapeHtml(s){
+  return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}
+
+// ------------------------ Wire up UI ------------------------
+document.addEventListener('DOMContentLoaded', () => {
+  renderProducts();
+  renderCart();
+
+  $('#btn-clear').addEventListener('click', () => {
+    if(confirm('Clear entire cart?')){
+      clearCart();
+    }
+  });
+
+  $('#btn-checkout').addEventListener('click', () => {
+    openCheckoutForm();
+    // scroll into view on small screens
+    $('#checkout-form').scrollIntoView({behavior:'smooth', block:'center'});
+  });
+  $('#btn-checkout-top').addEventListener('click', () => {
+    $('#btn-checkout').click();
+  });
+  $('#btn-toggle-form').addEventListener('click', () => {
+    $('#btn-checkout').click();
+  });
+
+  $('#checkout-form').addEventListener('submit', placeOrder);
+
+  // Optional: keyboard shortcuts for demo
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'c' && (e.ctrlKey || e.metaKey)){
+      e.preventDefault();
+      clearCart();
+    }
+  });
+});
+
+</script>
 </body>
 </html>
